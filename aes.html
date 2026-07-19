@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AES-128 · Cipher Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="noise-layer"></div>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">AES<span class="brand-mark-sub">·128</span></span>
+      <span class="brand-tag">Cipher Lab — Simulasi Rijndael langkah-demi-langkah</span>
+    </div>
+    <div class="brand-meta">
+      <span class="meta-pill">10 Ronde</span>
+      <span class="meta-pill">Blok 128-bit</span>
+      <span class="meta-pill">ECB</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MODULE NAV ============ -->
+<nav class="module-nav">
+  <div class="module-nav-inner">
+    <a href="index.html" class="module-nav-home">← Beranda</a>
+    <div class="module-nav-links">
+      <a href="des.html" class="module-nav-link">DES</a>
+      <a href="sdes.html" class="module-nav-link">S-DES</a>
+      <a href="aes.html" class="module-nav-link active">AES-128</a>
+      <a href="saes.html" class="module-nav-link">S-AES</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO / PIPELINE SIGNATURE ============ -->
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Bagaimana satu blok data berubah menjadi cipherteks</p>
+    <h1 class="hero-title">Setiap byte melewati empat gerbang,<br>sepuluh kali berturut-turut.</h1>
+    <div class="pipeline" id="pipelineSignature" aria-hidden="true">
+      <div class="pipe-stage" data-stage="sub"><span class="pipe-dot"></span><span class="pipe-label">SubBytes</span></div>
+      <div class="pipe-wire"></div>
+      <div class="pipe-stage" data-stage="shift"><span class="pipe-dot"></span><span class="pipe-label">ShiftRows</span></div>
+      <div class="pipe-wire"></div>
+      <div class="pipe-stage" data-stage="mix"><span class="pipe-dot"></span><span class="pipe-label">MixColumns</span></div>
+      <div class="pipe-wire"></div>
+      <div class="pipe-stage" data-stage="add"><span class="pipe-dot"></span><span class="pipe-label">AddRoundKey</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INPUT FORM ============ -->
+<section class="panel form-panel" id="formPanel">
+  <div class="panel-inner">
+    <h2 class="panel-title"><span class="panel-num">01</span> Input</h2>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="plaintextInput">Plaintext / Ciphertext</label>
+        <input id="plaintextInput" type="text" placeholder="mis. Kriptografi128 atau 32 karakter hex" autocomplete="off" spellcheck="false">
+        <span class="field-hint" id="ptHint">Teks (maks 16 karakter) atau 32 digit hex</span>
+      </div>
+      <div class="field">
+        <label for="keyInput">Kunci AES-128 (hex)</label>
+        <input id="keyInput" type="text" placeholder="32 digit hex, mis. 000102030405060708090a0b0c0d0e0f" autocomplete="off" spellcheck="false">
+        <span class="field-hint" id="keyHint">32 digit hex (16 byte)</span>
+      </div>
+    </div>
+
+    <div class="form-controls">
+      <div class="mode-switch" role="radiogroup" aria-label="Mode operasi">
+        <button type="button" class="mode-btn active" data-mode="encrypt" role="radio" aria-checked="true">Enkripsi</button>
+        <button type="button" class="mode-btn" data-mode="decrypt" role="radio" aria-checked="false">Dekripsi</button>
+      </div>
+      <div class="action-buttons">
+        <button type="button" class="btn btn-primary" id="runBtn">
+          <span id="runBtnLabel">Jalankan Enkripsi</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
+        <button type="button" class="btn btn-ghost" id="exampleBtn">Contoh</button>
+        <label class="toggle">
+          <input type="checkbox" id="detailToggle" checked>
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-label">Tampilkan detail proses</span>
+        </label>
+      </div>
+    </div>
+
+    <p class="error-msg" id="errorMsg" role="alert"></p>
+
+    <div class="output-row" id="outputRow" hidden>
+      <label id="outputLabel">Ciphertext (hex)</label>
+      <div class="output-box">
+        <code id="outputValue">—</code>
+        <button type="button" class="copy-btn" id="copyBtn" aria-label="Salin hasil">Salin</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WORKSPACE: SIDEBAR + ROUNDS ============ -->
+<section class="workspace" id="workspace" hidden>
+  <aside class="round-nav" id="roundNav" aria-label="Navigasi ronde">
+    <div class="round-nav-title">Peta Ronde</div>
+    <div class="round-nav-list" id="roundNavList"></div>
+  </aside>
+
+  <main class="rounds-main" id="roundsMain">
+    <div id="keyExpansionSection"></div>
+    <div id="roundsContainer"></div>
+  </main>
+</section>
+
+<footer class="site-footer">
+  <p>Dibangun untuk memahami struktur internal AES-128 — S-Box, GF(2⁸), dan Key Schedule secara visual.</p>
+</footer>
+
+<template id="stateTableTemplate">
+  <table class="state-table" aria-hidden="false"></table>
+</template>
+
+<script src="aes.js"></script>
+<script src="aes-app.js"></script>
+</body>
+</html>

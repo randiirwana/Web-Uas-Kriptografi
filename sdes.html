@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S-DES · Cipher Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="noise-layer"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">S-DES</span>
+      <span class="brand-tag">Cipher Lab — Simplified DES, blok 8-bit</span>
+    </div>
+    <div class="brand-meta">
+      <span class="meta-pill">2 Ronde</span>
+      <span class="meta-pill">Blok 8-bit</span>
+      <span class="meta-pill">Kunci 10-bit</span>
+    </div>
+  </div>
+</header>
+
+<nav class="module-nav">
+  <div class="module-nav-inner">
+    <a href="index.html" class="module-nav-home">← Beranda</a>
+    <div class="module-nav-links">
+      <a href="des.html" class="module-nav-link">DES</a>
+      <a href="sdes.html" class="module-nav-link active">S-DES</a>
+      <a href="aes.html" class="module-nav-link">AES-128</a>
+      <a href="saes.html" class="module-nav-link">S-AES</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Feistel network dalam ukuran mini — mudah dihitung tangan</p>
+    <h1 class="hero-title">Delapan bit, dua ronde,<br>satu jaringan Feistel yang sama dengan DES.</h1>
+    <div class="pipeline" id="pipelineSignature" aria-hidden="true">
+      <div class="pipe-stage" data-stage="sub"><span class="pipe-dot"></span><span class="pipe-label">Expansion (E/P)</span></div>
+      <div class="pipe-wire"></div>
+      <div class="pipe-stage" data-stage="shift"><span class="pipe-dot"></span><span class="pipe-label">S-Box S0/S1</span></div>
+      <div class="pipe-wire"></div>
+      <div class="pipe-stage" data-stage="mix"><span class="pipe-dot"></span><span class="pipe-label">P4</span></div>
+      <div class="pipe-wire"></div>
+      <div class="pipe-stage" data-stage="add"><span class="pipe-dot"></span><span class="pipe-label">Switch</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel form-panel" id="formPanel">
+  <div class="panel-inner">
+    <h2 class="panel-title"><span class="panel-num">01</span> Input</h2>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="plaintextInput">Plaintext / Ciphertext (biner 8-bit)</label>
+        <input id="plaintextInput" type="text" placeholder="mis. 01110010" autocomplete="off" spellcheck="false" maxlength="8">
+        <span class="field-hint" id="ptHint">Tepat 8 digit, hanya karakter 0 dan 1</span>
+      </div>
+      <div class="field">
+        <label for="keyInput">Kunci (biner 10-bit)</label>
+        <input id="keyInput" type="text" placeholder="mis. 1010000010" autocomplete="off" spellcheck="false" maxlength="10">
+        <span class="field-hint" id="keyHint">Tepat 10 digit, hanya karakter 0 dan 1</span>
+      </div>
+    </div>
+
+    <div class="form-controls">
+      <div class="mode-switch" role="radiogroup" aria-label="Mode operasi">
+        <button type="button" class="mode-btn active" data-mode="encrypt" role="radio" aria-checked="true">Enkripsi</button>
+        <button type="button" class="mode-btn" data-mode="decrypt" role="radio" aria-checked="false">Dekripsi</button>
+      </div>
+      <div class="action-buttons">
+        <button type="button" class="btn btn-primary" id="runBtn"><span id="runBtnLabel">Submit — Jalankan Enkripsi</span></button>
+        <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
+        <button type="button" class="btn btn-ghost" id="exampleBtn">Contoh</button>
+        <label class="toggle">
+          <input type="checkbox" id="detailToggle" checked>
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-label">Tampilkan Solusi Penyelesaian</span>
+        </label>
+      </div>
+    </div>
+
+    <p class="error-msg" id="errorMsg" role="alert"></p>
+
+    <div class="output-row" id="outputRow" hidden>
+      <label id="outputLabel">Ciphertext</label>
+      <div class="output-box">
+        <code id="outputValueBin">—</code>
+        <button type="button" class="copy-btn" id="copyBtn" aria-label="Salin hasil biner">Salin</button>
+      </div>
+      <div class="output-box output-box-hex">
+        <span class="output-hex-label">HEX</span>
+        <code id="outputValueHex">—</code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel ref-panel">
+  <div class="panel-inner">
+    <h2 class="panel-title"><span class="panel-num">02</span> Tabel Referensi</h2>
+    <div class="ref-grid">
+      <div class="ref-card"><h3>P10</h3><div class="mono ref-list" id="tblP10"></div></div>
+      <div class="ref-card"><h3>P8</h3><div class="mono ref-list" id="tblP8"></div></div>
+      <div class="ref-card"><h3>IP</h3><div class="mono ref-list" id="tblIP"></div></div>
+      <div class="ref-card"><h3>IP⁻¹</h3><div class="mono ref-list" id="tblIPInv"></div></div>
+      <div class="ref-card"><h3>E/P</h3><div class="mono ref-list" id="tblEP"></div></div>
+      <div class="ref-card"><h3>P4</h3><div class="mono ref-list" id="tblP4"></div></div>
+      <div class="ref-card"><h3>S-Box S0</h3><table class="ref-table" id="tblS0"></table></div>
+      <div class="ref-card"><h3>S-Box S1</h3><table class="ref-table" id="tblS1"></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="workspace" id="workspace" hidden>
+  <aside class="round-nav" id="roundNav" aria-label="Navigasi tahapan">
+    <div class="round-nav-title">Peta Tahapan</div>
+    <div class="round-nav-list" id="roundNavList"></div>
+  </aside>
+  <main class="rounds-main" id="roundsMain">
+    <div id="keyExpansionSection"></div>
+    <div id="roundsContainer"></div>
+  </main>
+</section>
+
+<footer class="site-footer">
+  <p>Dibangun untuk memahami struktur Feistel S-DES — permutasi, ekspansi, dan substitusi S-Box secara visual.</p>
+</footer>
+
+<script src="sdes.js"></script>
+<script src="sdes-app.js"></script>
+</body>
+</html>

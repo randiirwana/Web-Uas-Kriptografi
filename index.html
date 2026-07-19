@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cipher Lab · Simulasi DES, S-DES, AES, S-AES</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <canvas id="particle-canvas"></canvas>
+  <div class="grid-overlay"></div>
+  <div class="noise-layer"></div>
+
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark">Cipher<span class="brand-mark-sub">Lab</span></span>
+        <span class="brand-tag">Simulasi Kriptografi Simetris — DES · S-DES · AES · S-AES</span>
+      </div>
+      <div class="brand-meta">
+        <span class="meta-pill">4 Modul</span>
+        <span class="meta-pill">Step-by-step</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="landing-hero">
+    <div class="landing-hero-inner">
+      <p class="landing-eyebrow">UAS Kriptografi — Web Simulasi Algoritma</p>
+      <h1 class="landing-title">Empat algoritma, <span class="accent">satu ruang</span><br>untuk melihat setiap bit
+        bekerja.</h1>
+      <p class="landing-desc">
+        Masukkan plaintext/ciphertext dan kunci, lalu telusuri setiap tahapan
+        perhitungan dari pembentukan subkey, permutasi, substitusi, hingga
+        hasil akhir untuk masing-masing algoritma di bawah ini.
+      </p>
+    </div>
+  </section>
+
+  <div class="module-grid">
+
+    <a href="des.html" class="module-card" style="--card-accent:#E3A21A; --card-accent-dim:rgba(227,162,26,0.14);">
+      <span class="module-card-badge">DES</span>
+      <h2 class="module-card-title">Data Encryption Standard</h2>
+      <p class="module-card-desc">Blok 64-bit, kunci 64-bit, 16 ronde Feistel lengkap dengan key schedule PC-1/PC-2 dan
+        8 S-Box.</p>
+      <div class="module-card-meta"><span>64-bit blok</span><span>16 ronde</span><span>Feistel</span></div>
+      <div class="module-card-go">Buka simulasi →</div>
+    </a>
+
+    <a href="sdes.html" class="module-card" style="--card-accent:#2FC9B3; --card-accent-dim:rgba(47,201,179,0.14);">
+      <span class="module-card-badge">S-DES</span>
+      <h2 class="module-card-title">Simplified DES</h2>
+      <p class="module-card-desc">Versi mini DES untuk kalkulasi tangan: blok 8-bit, kunci 10-bit, 2 ronde fungsi dengan
+        S-Box S0 &amp; S1.</p>
+      <div class="module-card-meta"><span>8-bit blok</span><span>2 ronde</span><span>Feistel mini</span></div>
+      <div class="module-card-go">Buka simulasi →</div>
+    </a>
+
+    <a href="aes.html" class="module-card" style="--card-accent:#E3A21A; --card-accent-dim:rgba(227,162,26,0.14);">
+      <span class="module-card-badge">AES-128</span>
+      <h2 class="module-card-title">Advanced Encryption Standard</h2>
+      <p class="module-card-desc">Blok 128-bit, state matrix 4×4 byte, 10 ronde
+        SubBytes–ShiftRows–MixColumns–AddRoundKey di GF(2⁸).</p>
+      <div class="module-card-meta"><span>128-bit blok</span><span>10 ronde</span><span>GF(2⁸)</span></div>
+      <div class="module-card-go">Buka simulasi →</div>
+    </a>
+
+    <a href="saes.html" class="module-card" style="--card-accent:#2FC9B3; --card-accent-dim:rgba(47,201,179,0.14);">
+      <span class="module-card-badge">S-AES</span>
+      <h2 class="module-card-title">Simplified AES</h2>
+      <p class="module-card-desc">Versi mini AES: blok 16-bit, state matrix 2×2 nibble, 2 ronde dengan operasi di
+        GF(2⁴).</p>
+      <div class="module-card-meta"><span>16-bit blok</span><span>2 ronde</span><span>GF(2⁴)</span></div>
+      <div class="module-card-go">Buka simulasi →</div>
+    </a>
+
+  </div>
+
+  <div class="landing-note">
+    <div class="landing-note-box">
+      <strong>Cara memakai:</strong> pilih salah satu modul di atas, masukkan plaintext/ciphertext
+      dan kunci sesuai panjang bit yang diminta, pilih mode Enkripsi atau Dekripsi, lalu klik Submit.
+      Aktifkan toggle <em>“Tampilkan detail proses”</em> untuk melihat seluruh tahapan perhitungan
+      secara rinci cocok untuk memverifikasi hasil perhitungan manual.
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>Dibangun untuk memahami struktur internal DES, S-DES, AES, dan S-AES secara visual dan interaktif.</p>
+  </footer>
+
+  <script>
+    /* ============================================================
+       Particle background — floating binary bits + glowing dots
+       ============================================================ */
+    (function () {
+      const canvas = document.getElementById('particle-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const COLORS = ['#E3A21A', '#2FC9B3', '#E7EBEE', '#E2604F'];
+      const CHARS = ['0', '1', '⊕', '▪', '◆', '·'];
+
+      let W, H, particles;
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+
+      function rand(a, b) { return a + Math.random() * (b - a); }
+
+      function mkParticle() {
+        const type = Math.random() < 0.55 ? 'bit' : 'dot';
+        return {
+          type,
+          x: rand(0, W),
+          y: rand(0, H),
+          vx: rand(-0.18, 0.18),
+          vy: rand(-0.28, -0.06),
+          size: type === 'bit' ? rand(9, 14) : rand(2, 4),
+          color: COLORS[Math.floor(Math.random() * COLORS.length)],
+          char: CHARS[Math.floor(Math.random() * CHARS.length)],
+          alpha: rand(0.08, 0.45),
+          life: rand(0, 1),
+          speed: rand(0.003, 0.008),
+        };
+      }
+
+      function initParticles() {
+        const count = Math.min(Math.floor((W * H) / 14000), 90);
+        particles = Array.from({ length: count }, mkParticle);
+      }
+
+      function drawParticle(p) {
+        ctx.save();
+        ctx.globalAlpha = p.alpha * Math.sin(p.life * Math.PI);
+        ctx.fillStyle = p.color;
+
+        if (p.type === 'bit') {
+          ctx.font = `${p.size}px 'JetBrains Mono', monospace`;
+          ctx.fillText(p.char, p.x, p.y);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = p.color;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+
+        particles.forEach((p, i) => {
+          p.life += p.speed;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.life >= 1 || p.y < -20) {
+            particles[i] = mkParticle();
+            particles[i].y = H + 10; // spawn from bottom
+            particles[i].life = 0;
+          }
+
+          drawParticle(p);
+        });
+
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', () => { resize(); initParticles(); });
+      resize();
+      initParticles();
+      tick();
+    })();
+  </script>
+
+</body>
+
+</html>
